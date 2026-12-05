@@ -23,7 +23,7 @@ Not affiliated with, endorsed by or supported by Microsoft or Omarchy. Microsoft
 
 ## Build
 
-On Omarchy/Arch with Qt 6.11 (`qt6-base`, `qt6-wayland`, `qt6-svg`), a C++20 compiler, `libx11`, `libsecret` and `fontconfig`. Chromium and XWayland are needed at run time.
+On Omarchy/Arch with Qt 6.11 (`qt6-base`, `qt6-wayland`, `qt6-svg`), a C++20 compiler, `libx11`, `libsecret` and `fontconfig`. Chromium and XWayland are needed at run time. Omarchy 4.6 ships Google Chrome rather than Chromium, so the package also installs Arch's `chromium`; it is used only for the private sign-in window.
 
 ```sh
 make -j4
