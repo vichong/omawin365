@@ -1,6 +1,6 @@
 # What has been verified
 
-Status as of November 15, 2026. "Verified" means observed or tested as described, not a security certification.
+Status as of December 5, 2026. "Verified" means observed or tested as described, not a security certification.
 
 ## Automated tests
 
@@ -41,7 +41,9 @@ Session settings were checked live on October 20 (rc.6, Omarchy 4.0.6): remote a
 
 Provider `3.33.1-1` (plain FreeRDP 3.33.1) was checked live on November 15: sign-in and desktop, remote audio playback, and the in-session security key (OMAWIN365 PIN dialog, then touch). `xfreerdp` averaged about 3% CPU over the first eight minutes. Cancelling from the PIN dialog and unplugging the key twice during in-session sign-ins left the app responsive, with no hang or crash. Not yet rechecked with `3.33.1-1`: a wrong PIN, the microphone, clipboard, resizing, and keyboard modifiers after Hyprland shortcuts.
 
-Arch's stock `freerdp` 3.32.2-1, without the provider, was checked live on November 15: sign-in, desktop, microphone forwarding, and one in-session security-key sign-in, which worked. No camera appeared in the Cloud PC, so the channel reset that keeps the stock build's camera client off held. 3.32.2 still lacks the WebAuthn fix, so in-session keys there may fall back to Windows' own prompt ([FreeRDP#13741](https://github.com/FreeRDP/FreeRDP/issues/13741)); the provider remains the reliable path.
+Arch's stock `freerdp` 3.32.2-1, without the provider, was checked live on November 15: sign-in, desktop, microphone forwarding, and one in-session security-key sign-in, which worked. No camera appeared in the Cloud PC, so the channel reset that keeps the stock build's camera client off held. 3.32.2 still lacks the WebAuthn fix, so in-session keys there may fall back to Windows' own prompt ([FreeRDP#13741](https://github.com/FreeRDP/FreeRDP/issues/13741)); v0.3.0 refuses it.
+
+Omarchy 4.6's stock `freerdp` 3.33.1-2, without the provider, was checked on December 5. Statically: its version, its build options (SSO MIB and the three sign-in helpers off), the WebAuthn library linked, and no sign-in helper installed. Live, as reported by the maintainer: sign-in, desktop, and in-session security-key sign-ins worked. The automated suites pass, but they use a fake `xfreerdp3`, so they don't test the stock package itself.
 
 Not yet checked: other tenants, Frontline and other editions, multi-monitor.
 

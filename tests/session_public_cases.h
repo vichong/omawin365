@@ -359,18 +359,19 @@ private slots:
         QTest::addColumn<QString>("version");
         QTest::addColumn<int>("code");
         QTest::addColumn<bool>("supported");
-        QTest::addColumn<bool>("keys");
-        const auto row = [](const char* tag, const QString& version, int code, bool supported, bool keys = true) {
-            QTest::newRow(tag) << version << code << supported << keys;
+        const auto row = [](const char* tag, const QString& version, int code, bool supported) {
+            QTest::newRow(tag) << version << code << supported;
         };
-        row("provider-3.33.1", QStringLiteral("This is FreeRDP version 3.33.1\n"), 0, true);
+        row("plain-3.33.1", QStringLiteral("This is FreeRDP version 3.33.1\n"), 0, true);
         row("package-prefix", QStringLiteral("This is FreeRDP version [fixture] 3.33.1 (build)\n"), 0, true);
         row("later-3.33.2", QStringLiteral("This is FreeRDP version 3.33.2\n"), 0, true);
         row("later-3.33.10", QStringLiteral("This is FreeRDP version 3.33.10\n"), 0, true);
         row("later-3.33.999", QStringLiteral("This is FreeRDP version 3.33.999\n"), 0, true);
-        // Arch's stock 3.32.2-1 output; works, but without in-session security keys.
-        row("arch-3.32.2", QStringLiteral("This is FreeRDP version 3.32.2 (97eff6ddfb)\n"), 0, true, false);
-        row("plain-3.32.2", QStringLiteral("This is FreeRDP version 3.32.2\n"), 0, true, false);
+        // Arch's stock 3.33.1-2 output.
+        row("arch-3.33.1", QStringLiteral("This is FreeRDP version 3.33.1 (65bcca1913)\n"), 0, true);
+        // 3.32.2: WebAuthn regression (FreeRDP#13741) and published client advisories.
+        row("arch-3.32.2", QStringLiteral("This is FreeRDP version 3.32.2 (97eff6ddfb)\n"), 0, false);
+        row("plain-3.32.2", QStringLiteral("This is FreeRDP version 3.32.2\n"), 0, false);
         row("legacy-3.31.1", QStringLiteral("This is FreeRDP version 3.31.1\n"), 0, false);
         row("previous-3.32.1", QStringLiteral("This is FreeRDP version 3.32.1\n"), 0, false);
         row("unknown-3.32.3", QStringLiteral("This is FreeRDP version 3.32.3\n"), 0, false);
@@ -383,39 +384,11 @@ private slots:
         row("nonzero", QStringLiteral("This is FreeRDP version 3.33.1\n"), 1, false);
         row("oversized", QStringLiteral("This is FreeRDP version 3.33.1\n") + QString(4096, 'x'), 0, false);
     }
-    void publicInSessionKeysFollowEachAttempt()
-    {
-        // The capability belongs to the attempt that verified it, not an earlier one.
-        SessionFixture fixture;
-        QVERIFY(fixture.init({{"version", QStringLiteral("This is FreeRDP version 3.32.2 (97eff6ddfb)\n")}}));
-        fixture.session.start(fixture.profile());
-        QTRY_COMPARE_WITH_TIMEOUT(fixture.events(QStringLiteral("terminal")).size(), 1, 3000);
-        QVERIFY(!fixture.session.inSessionKeysSupported());
-        fixture.session.stop();
-        QTRY_COMPARE_WITH_TIMEOUT(fixture.ended.count(), 1, 3000);
-        // An attempt that fails before any executable is found still resets it.
-        QVERIFY(QFile::rename(fixture.path(QStringLiteral("xfreerdp3")), fixture.path(QStringLiteral("hidden"))));
-        fixture.session.start(fixture.profile());
-        QTRY_COMPARE_WITH_TIMEOUT(fixture.errors.count(), 1, 3000);
-        QVERIFY(fixture.session.inSessionKeysSupported());
-        QTRY_VERIFY_WITH_TIMEOUT(!fixture.session.active(), 3000);
-        QVERIFY(QFile::rename(fixture.path(QStringLiteral("hidden")), fixture.path(QStringLiteral("xfreerdp3"))));
-        QVERIFY(fixture.write(QStringLiteral("settings.json"),
-            QJsonDocument(QJsonObject{{"version", "This is FreeRDP version 3.33.1\n"}, {"version_delay", 1}}).toJson()));
-        fixture.session.start(fixture.profile());
-        QVERIFY(fixture.session.inSessionKeysSupported()); // Reset before the new check finishes.
-        QTRY_COMPARE_WITH_TIMEOUT(fixture.events(QStringLiteral("terminal")).size(), 2, 4000);
-        QVERIFY(fixture.session.inSessionKeysSupported());
-        fixture.session.stop();
-        QTRY_VERIFY_WITH_TIMEOUT(!fixture.session.active(), 3000);
-        QCOMPARE(fixture.errors.count(), 1);
-    }
     void publicVersionGate()
     {
         QFETCH(QString, version);
         QFETCH(int, code);
         QFETCH(bool, supported);
-        QFETCH(bool, keys);
         SessionFixture fixture;
         QVERIFY(fixture.init({{"version", version}, {"version_exit", code}}));
         QVERIFY(!fixture.session.active());
@@ -427,13 +400,12 @@ private slots:
             QCOMPARE(fixture.errors.count(), 0);
             QCOMPARE(fixture.ended.count(), 0);
             QVERIFY(fixtureHasPhase(fixture.statuses, QStringLiteral("connecting")));
-            QCOMPARE(fixture.session.inSessionKeysSupported(), keys);
             fixture.session.stop();
             QTRY_COMPARE_WITH_TIMEOUT(fixture.ended.count(), 1, 3000);
         } else {
             QTRY_COMPARE_WITH_TIMEOUT(fixture.ended.count(), 1, 3000);
             QCOMPARE(fixture.errors.count(), 1);
-            QCOMPARE(fixture.errors.at(0).at(0).toString(), QStringLiteral("FreeRDP 3.32.2 or 3.33.1 and later 3.33 releases, built with WITH_SSO_MIB=OFF, is required; executable verification failed."));
+            QCOMPARE(fixture.errors.at(0).at(0).toString(), QStringLiteral("FreeRDP 3.33.1 or a later 3.33 release, built with WITH_SSO_MIB=OFF, is required; executable verification failed."));
         }
         QVERIFY(!fixture.session.active());
         QTest::qWait(100);

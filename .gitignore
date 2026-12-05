@@ -28,5 +28,4 @@ core.*
 # makepkg outputs under packaging/
 /packaging/*/src/
 /packaging/*/pkg/
-/packaging/freerdp/FreeRDP-*.tar.gz
 *.pkg.tar.zst
