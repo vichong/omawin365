@@ -6,6 +6,8 @@
 
 **Why it exists: your security key works *inside* the Cloud PC.** Signing in to Windows 365 with a FIDO2 security key works in supported browsers, Omarchy included. But in my testing the browser-based client couldn't redirect a local key into the remote session, so sign-ins *inside* the Cloud PC (Microsoft 365, admin portals, websites) can't use it. OMAWIN365 uses FreeRDP's WebAuthn redirection: when something in the session asks for your key, a native PIN prompt appears on your Omarchy desktop, and you touch your local key. No raw USB passthrough is involved.
 
+<p align="center"><a href="docs/screenshot.png"><img src="docs/screenshot.png" width="420" alt="The OMAWIN365 launcher with one saved Cloud PC, session settings and the Connect button"></a></p>
+
 It works end to end with Windows 365 Enterprise on the maintainer's tenant, including:
 
 - downloading the connection file from the portal,
