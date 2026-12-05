@@ -43,7 +43,7 @@ Provider `3.33.1-1` (plain FreeRDP 3.33.1) was checked live on November 15: sign
 
 Arch's stock `freerdp` 3.32.2-1, without the provider, was checked live on November 15: sign-in, desktop, microphone forwarding, and one in-session security-key sign-in, which worked. No camera appeared in the Cloud PC, so the channel reset that keeps the stock build's camera client off held. 3.32.2 still lacks the WebAuthn fix, so in-session keys there may fall back to Windows' own prompt ([FreeRDP#13741](https://github.com/FreeRDP/FreeRDP/issues/13741)); v0.3.0 refuses it.
 
-Omarchy 4.6's stock `freerdp` 3.33.1-2, without the provider, was checked on December 5. Statically: its version, its build options (SSO MIB and the three sign-in helpers off), the WebAuthn library linked, and no sign-in helper installed. Live, as reported by the maintainer: sign-in, desktop, and in-session security-key sign-ins worked. The automated suites pass, but they use a fake `xfreerdp3`, so they don't test the stock package itself.
+Omarchy 4.6's stock `freerdp` 3.33.1-2, without the provider, was checked on December 5. Statically: its version, its build options (SSO MIB and the three sign-in helpers off), the WebAuthn library linked, and no sign-in helper installed. Live, as reported by the maintainer: sign-in, desktop and an in-session security-key sign-in worked, first with the earlier rc.7 build and then with the installed v0.3.0 package (built from the release archive with the OPR recipe). The automated suites pass, but they use a fake `xfreerdp3`, so they don't test the stock package itself.
 
 Not yet checked: other tenants, Frontline and other editions, multi-monitor.
 
